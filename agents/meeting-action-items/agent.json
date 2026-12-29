@@ -1,0 +1,5 @@
+{
+  "name": "Meeting Action Items",
+  "description": "Extracts action items from meeting notes",
+  "entrypoint": "app.py"
+}
