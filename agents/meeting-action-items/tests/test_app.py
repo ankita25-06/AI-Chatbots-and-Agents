@@ -1,7 +1,6 @@
 import unittest
 
-from app import extract
-
+from app import extract, needs_review
 
 class ExtractTests(unittest.TestCase):
     def test_item_with_due_date(self):
@@ -9,6 +8,9 @@ class ExtractTests(unittest.TestCase):
             extract("Riya will send the report by Friday."),
             [{"owner": "Riya", "task": "send the report", "due": "Friday"}],
         )
+    def test_flags_unclear_task(self):
+        line = "Can you send the report, Riya?"
+        self.assertEqual(needs_review(line), [line])
 
     def test_item_without_due_date(self):
         self.assertIsNone(extract("Action: Aman to book the room")[0]["due"])

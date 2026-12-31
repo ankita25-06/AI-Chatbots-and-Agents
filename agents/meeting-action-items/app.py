@@ -23,10 +23,29 @@ def extract(notes: str) -> list[dict]:
             items.append(match.groupdict())
     return items
 
+CUES = re.compile(
+    r"\b(will|should|must|needs? to|going to|can you|please|let's)\b|['’]ll\b",
+    re.IGNORECASE,
+)
+
+def needs_review(notes: str) -> list[str]:
+    """Lines that may be tasks but don't fit the pattern."""
+    found = []
+    for line in notes.splitlines():
+        text = line.strip().lstrip("-* ")
+        if CUES.search(text) and not extract_line(text):
+            found.append(text)
+    return found
+
+
+def extract_line(text: str) -> bool:
+    match = PATTERN.match(text)
+    return bool(match) and match["owner"] not in NOT_NAMES
+
 
 def run(message: str) -> str:
-    return json.dumps(extract(message), indent=2)
-
+    result = {"action_items": extract(message), "needs_review": needs_review(message)}
+    return json.dumps(result, indent=2)
 
 if __name__ == "__main__":
     print(run(sys.stdin.read()))
